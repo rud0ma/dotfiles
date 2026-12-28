@@ -24,7 +24,7 @@ and native Linux (Arch-based distros such as Omarchy or CachyOS, Ubuntu, openSUS
 | [`scripts/`](scripts/) | Small helper scripts (see below). |
 | [`.githooks/`](.githooks/pre-commit) | pre-commit hook: blocks commits containing secrets ([gitleaks](https://github.com/gitleaks/gitleaks)). |
 | [`.github/workflows/`](.github/workflows/) | [`ci.yml`](.github/workflows/ci.yml) on pull requests and pushes to `main`: shellcheck, zsh syntax, gitleaks over the whole history, and `install.sh --dry-run` plus `--links-only` (twice) in Ubuntu, Arch and openSUSE containers and on macOS. [`full-install.yml`](.github/workflows/full-install.yml) runs the complete `install.sh` in Ubuntu and macOS monthly and manually, and in Ubuntu also for pull requests that change `install.sh` or the `Brewfile` (macOS minutes cost about ten times as much). To test a branch on macOS: Actions → Full install → Run workflow. |
-| [`.github/dependabot.yml`](.github/dependabot.yml) | Monthly update PRs for the GitHub Actions and the gitleaks image ([`.github/gitleaks/Dockerfile`](.github/gitleaks/Dockerfile)). |
+| [`.github/dependabot.yml`](.github/dependabot.yml) | Monthly update PRs for the GitHub Actions and the gitleaks image ([`ci/gitleaks/Dockerfile`](ci/gitleaks/Dockerfile)). |
 
 ## Installation
 
