@@ -64,8 +64,8 @@ jobs:
       - name: Shell startup time (informational)
         run: runuser -l tester -c 'for i in 1 2 3; do /usr/bin/time -f "%e s" zsh -i -c exit 2>&1 | tail -1; done'
 
-  # Not for pull requests: a macOS minute costs about ten times as much as a Linux
-  # minute. To test a branch: Actions > Full install > Run workflow > pick the branch.
+  # Not for pull requests: macOS runners are sometimes scarce and would hold them up.
+  # To test a branch: Actions > Full install > Run workflow > pick the branch.
   macos:
     name: install.sh (macos)
     if: github.event_name != 'pull_request'
