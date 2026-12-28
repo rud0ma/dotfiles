@@ -32,9 +32,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # scan the whole history
-      - name: gitleaks (version pinned in .github/gitleaks/Dockerfile)
+      - name: gitleaks (version pinned in ci/gitleaks/Dockerfile)
         run: |
-          docker build -q -t gitleaks .github/gitleaks
+          docker build -q -t gitleaks ci/gitleaks
           docker run --rm -v "$PWD:/repo" gitleaks git /repo --redact --no-banner
 
   links:
