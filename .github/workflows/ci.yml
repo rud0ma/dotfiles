@@ -1,7 +1,7 @@
 name: CI
 
 # Pull requests, plus pushes to main (a branch push with an open PR would
-# otherwise run everything twice and use twice the Actions minutes)
+# otherwise run everything twice)
 on:
   push:
     branches: [main]
@@ -97,7 +97,6 @@ jobs:
           test "$(runuser -l tester -c 'git -C ~/dotfiles config --local core.hooksPath')" = .githooks
           test "$(runuser -l tester -c 'git config core.editor')" = nvim
 
-  # Kept short: a macOS minute costs about ten times as much as a Linux minute
   links-macos:
     name: install.sh --links-only (macos)
     runs-on: macos-latest   # Apple Silicon (arm64)
