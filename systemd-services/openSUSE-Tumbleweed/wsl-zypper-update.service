@@ -1,0 +1,11 @@
+[Unit]
+Description=zypper dist-upgrade on WSL startup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zypper --non-interactive dup
+
+[Install]
+WantedBy=multi-user.target

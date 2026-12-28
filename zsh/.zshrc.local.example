@@ -1,0 +1,14 @@
+# Machine-local zsh settings, sourced at the end of ~/.zshrc.
+# install.sh copies this template to ~/.zshrc.local; uncomment and fill in
+# what this machine needs. Never commit the real file.
+
+# Perforce
+# export P4PORT='[perforce-host]:1666'
+# export P4USER='username'
+# export P4CONFIG=.p4config
+
+# Ansible
+# export ANSIBLE_PRIVATE_KEY_FILE="$HOME/.ssh/ansible-key"
+
+# Tokens etc.
+# export GITHUB_TOKEN=...

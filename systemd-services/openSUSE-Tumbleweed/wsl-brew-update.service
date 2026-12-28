@@ -1,0 +1,15 @@
+[Unit]
+Description=brew update/upgrade on WSL startup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Placeholders: install.sh --with-services fills in the current user
+User=YOUR_USER
+Environment=HOME=/home/YOUR_USER
+ExecStart=/home/linuxbrew/.linuxbrew/bin/brew update
+ExecStart=/home/linuxbrew/.linuxbrew/bin/brew upgrade
+
+[Install]
+WantedBy=multi-user.target

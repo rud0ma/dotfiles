@@ -1,0 +1,11 @@
+# Shared git settings. install.sh includes this file from ~/.gitconfig:
+#   [include]
+#       path = ~/github_repos/dotfiles/git/config
+# Name and email stay in ~/.gitconfig (machine-local, not in the repo).
+
+[core]
+	editor = nvim
+
+# Use SSH for the repos of an organization, even if a URL says https. Set it per
+# machine in ~/.gitconfig (replace YOUR_ORG):
+#   git config --global url."git@github.com:YOUR_ORG/".insteadOf "https://github.com/YOUR_ORG/"

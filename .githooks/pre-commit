@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Block commits that contain secrets (tokens, keys, passwords).
+# Enabled by install.sh: git config core.hooksPath .githooks
+# False positive? Add the finding's fingerprint to .gitleaksignore.
+
+if ! command -v gitleaks >/dev/null; then
+    echo "pre-commit: gitleaks is not installed, secret scan skipped (brew install gitleaks)" >&2
+    exit 0
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner .

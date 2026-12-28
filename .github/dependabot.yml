@@ -1,0 +1,14 @@
+# Proposes version updates as pull requests; CI runs on each of them.
+version: 2
+updates:
+  # actions/checkout etc. in .github/workflows/
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # gitleaks image used by the CI secret scan
+  - package-ecosystem: docker
+    directory: /.github/gitleaks
+    schedule:
+      interval: monthly

@@ -1,0 +1,13 @@
+[Unit]
+Description=apt update/upgrade on WSL startup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=DEBIAN_FRONTEND=noninteractive
+ExecStart=/usr/bin/apt-get update
+ExecStart=/usr/bin/apt-get -y upgrade
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,109 @@
+name: Full install
+
+# The complete install.sh (packages, Homebrew + Brewfile, plugins, login shell)
+# in a fresh Ubuntu container and on macOS. Takes a while, so it only runs monthly,
+# manually, and (Ubuntu only) for pull requests that change the install itself.
+on:
+  schedule:
+    - cron: "0 5 1 * *"   # 1st of every month, 05:00 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - install.sh
+      - Brewfile
+      - .github/workflows/full-install.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: install.sh (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container: ubuntu:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare container (git, sudo, a normal user with passwordless sudo)
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y git sudo curl ca-certificates tzdata time
+          useradd -m -s /bin/bash tester
+          echo 'tester ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/tester
+      - uses: actions/checkout@v7
+      - name: Copy the repo to the user
+        run: |
+          cp -R "$GITHUB_WORKSPACE" /home/tester/dotfiles
+          chown -R tester: /home/tester/dotfiles
+      - name: install.sh
+        run: runuser -l tester -c 'export HOMEBREW_NO_ANALYTICS=1 CI=1; cd ~/dotfiles && ./install.sh'
+      - name: Second run (only skips)
+        run: runuser -l tester -c 'export HOMEBREW_NO_ANALYTICS=1 CI=1; cd ~/dotfiles && ./install.sh'
+      - name: Login shell is zsh
+        run: |
+          test "$(getent passwd tester | cut -d: -f7)" = "$(command -v zsh)"
+      - name: zsh starts without errors
+        run: |
+          runuser -l tester -c 'zsh -i -c exit' 2> /tmp/err
+          # "can't change option: zle" only appears because there is no terminal
+          if grep -v "can't change option: zle" /tmp/err; then exit 1; fi
+      - name: Tools come from Homebrew
+        run: |
+          cat > /tmp/check-tools.zsh <<'EOF'
+          for t in starship fzf zoxide nvim lazygit gh yazi kubectl k9s terraform az gitleaks; do
+              print -r -- "$t: $(whence -p $t)"
+              [[ $(whence -p $t) == /home/linuxbrew/* ]] || exit 1
+          done
+          EOF
+          runuser -l tester -c 'zsh -i /tmp/check-tools.zsh' 2> /dev/null
+      - name: Brewfile matches installed packages
+        run: runuser -l tester -c 'zsh -i -c ~/dotfiles/scripts/brew-drift.sh' 2> /dev/null
+      - name: Shell startup time (informational)
+        run: runuser -l tester -c 'for i in 1 2 3; do /usr/bin/time -f "%e s" zsh -i -c exit 2>&1 | tail -1; done'
+
+  # Not for pull requests: a macOS minute costs about ten times as much as a Linux
+  # minute. To test a branch: Actions > Full install > Run workflow > pick the branch.
+  macos:
+    name: install.sh (macos)
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_ANALYTICS: 1
+      # PATH of a new terminal, without the additions of the runner
+      CLEAN_PATH: /usr/bin:/bin:/usr/sbin:/sbin
+    steps:
+      - uses: actions/checkout@v7
+      - name: Remove the preinstalled Homebrew (start like a new Mac)
+        run: sudo rm -rf /opt/homebrew
+      - name: install.sh
+        run: PATH="$CLEAN_PATH" /bin/bash ./install.sh
+      - name: Second run (only skips)
+        run: PATH="$CLEAN_PATH" /bin/bash ./install.sh
+      - name: Login shell is zsh
+        run: dscl . -read "/Users/$USER" UserShell | grep '/zsh$'
+      - name: zsh starts without errors
+        run: |
+          env -i HOME="$HOME" USER="$USER" TERM=xterm-256color PATH="$CLEAN_PATH" \
+            /bin/zsh -l -i -c exit 2> "$RUNNER_TEMP/err" < /dev/null
+          # "can't change option: zle" only appears because there is no terminal
+          if grep -v "can't change option: zle" "$RUNNER_TEMP/err"; then exit 1; fi
+      - name: Tools come from Homebrew
+        run: |
+          cat > "$RUNNER_TEMP/check-tools.zsh" <<'EOF'
+          for t in starship fzf zoxide nvim lazygit gh yazi kubectl k9s terraform az gitleaks tmux podman wezterm; do
+              print -r -- "$t: $(whence -p $t)"
+              [[ $(whence -p $t) == /opt/homebrew/* ]] || exit 1
+          done
+          EOF
+          env -i HOME="$HOME" USER="$USER" TERM=xterm-256color PATH="$CLEAN_PATH" \
+            /bin/zsh -l -i "$RUNNER_TEMP/check-tools.zsh" 2> /dev/null
+      - name: Brewfile matches installed packages
+        run: |
+          env -i HOME="$HOME" USER="$USER" TERM=xterm-256color PATH="$CLEAN_PATH" \
+            /bin/zsh -l -i -c "$PWD/scripts/brew-drift.sh" 2> /dev/null
+      - name: Shell startup time (informational)
+        run: for _ in 1 2 3; do /usr/bin/time /bin/zsh -i -c exit 2>&1 | tail -1; done

@@ -1,0 +1,136 @@
+name: CI
+
+# Pull requests, plus pushes to main (a branch push with an open PR would
+# otherwise run everything twice and use twice the Actions minutes)
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint shell files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install shellcheck and zsh
+        run: sudo apt-get update && sudo apt-get install -y shellcheck zsh
+      - name: shellcheck
+        run: shellcheck install.sh scripts/*.sh .githooks/pre-commit
+      - name: zsh syntax
+        run: |
+          zsh -n zsh/.zshrc
+          zsh -n zsh/.zshrc.local.example
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # scan the whole history
+      - name: gitleaks (version pinned in .github/gitleaks/Dockerfile)
+        run: |
+          docker build -q -t gitleaks .github/gitleaks
+          docker run --rm -v "$PWD:/repo" gitleaks git /repo --redact --no-banner
+
+  links:
+    name: install.sh --links-only (${{ matrix.distro }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu
+            image: ubuntu:latest
+            setup: apt-get update && apt-get install -y git
+          - distro: arch
+            image: archlinux:latest
+            setup: pacman -Syu --noconfirm git
+          - distro: opensuse
+            image: opensuse/tumbleweed:latest
+            setup: zypper --non-interactive install git shadow util-linux findutils
+    container: ${{ matrix.image }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install git
+        run: ${{ matrix.setup }}
+      - uses: actions/checkout@v7
+      - name: Create a normal user (install.sh refuses to run as root)
+        run: |
+          useradd -m tester
+          cp -R "$GITHUB_WORKSPACE" /home/tester/dotfiles
+          chown -R tester: /home/tester/dotfiles
+      - name: Dry run changes nothing (full install, not just links)
+        run: |
+          find /home/tester | sort > /tmp/before
+          runuser -l tester -c 'cd ~/dotfiles && ./install.sh --dry-run'
+          find /home/tester | sort > /tmp/after
+          # comm (coreutils) instead of diff: the Arch and openSUSE images have no diffutils
+          changes="$(comm -3 /tmp/before /tmp/after)"
+          if [[ -n "$changes" ]]; then echo "dry run changed files:"; echo "$changes"; exit 1; fi
+      - name: First run
+        run: runuser -l tester -c 'cd ~/dotfiles && ./install.sh --links-only'
+      - name: Second run changes nothing
+        run: |
+          runuser -l tester -c 'cd ~/dotfiles && ./install.sh --links-only'
+          # Assign first: inside `if` a failing find would go unnoticed
+          backups="$(find /home/tester -name '*.bak.*')"
+          if [[ -n "$backups" ]]; then
+            echo "second run created backups:" >&2; echo "$backups" >&2; exit 1
+          fi
+      - name: Check the result
+        run: |
+          set -x
+          h=/home/tester
+          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua; do
+            test -L "$h/$f"
+            test -e "$h/$f"   # link target exists
+          done
+          test -f "$h/.zshrc.local"
+          grep -qx "$h/dotfiles/git/config" < <(runuser -l tester -c 'git config --global --get-all include.path')
+          test "$(runuser -l tester -c 'git -C ~/dotfiles config --local core.hooksPath')" = .githooks
+          test "$(runuser -l tester -c 'git config core.editor')" = nvim
+
+  # Kept short: a macOS minute costs about ten times as much as a Linux minute
+  links-macos:
+    name: install.sh --links-only (macos)
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # /bin/bash is the bash 3.2 of macOS; the runner also has a newer one from Homebrew
+      - name: Dry run changes nothing (full install, not just links)
+        run: |
+          mkdir "$RUNNER_TEMP/home"
+          export HOME="$RUNNER_TEMP/home"
+          /bin/bash ./install.sh --dry-run
+          # The preinstalled brew writes its own cache and settings while checking the Brewfile
+          changes="$(find "$HOME" -mindepth 1 -not -path "$HOME/Library*" -not -path "$HOME/.homebrew*")"
+          if [[ -n "$changes" ]]; then echo "dry run changed files:"; echo "$changes"; exit 1; fi
+      - name: Run twice, the second run changes nothing
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          /bin/bash ./install.sh --links-only
+          /bin/bash ./install.sh --links-only
+          backups="$(find "$HOME" -name '*.bak.*')"
+          if [[ -n "$backups" ]]; then
+            echo "second run created backups:" >&2; echo "$backups" >&2; exit 1
+          fi
+      - name: Check the result
+        run: |
+          set -x
+          export HOME="$RUNNER_TEMP/home"
+          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua; do
+            test -L "$HOME/$f"
+            test -e "$HOME/$f"   # link target exists
+          done
+          test -f "$HOME/.zshrc.local"
+          test "$(git config --global --get-all include.path)" = "$PWD/git/config"
+          test "$(git config --local core.hooksPath)" = .githooks
+          zsh -n zsh/.zshrc

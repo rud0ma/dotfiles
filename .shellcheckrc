@@ -1,0 +1,2 @@
+# Sourced system files such as /etc/os-release cannot be followed
+disable=SC1091
