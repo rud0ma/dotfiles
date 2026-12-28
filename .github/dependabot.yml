@@ -7,8 +7,9 @@ updates:
     schedule:
       interval: monthly
 
-  # gitleaks image used by the CI secret scan
+  # gitleaks image used by the CI secret scan. Not under .github/: Dependabot may
+  # only change files there for the github-actions ecosystem (dependabot-core #15237)
   - package-ecosystem: docker
-    directory: /.github/gitleaks
+    directory: /ci/gitleaks
     schedule:
       interval: monthly
