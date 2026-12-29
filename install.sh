@@ -126,7 +126,7 @@ install_base_packages() {
     info "Base packages"
     if is_macos; then
         # git and the compilers come with the Xcode Command Line Tools (the Homebrew
-        # installer adds them if missing), tmux and podman with the Brewfile
+        # installer adds them if missing), tmux and OrbStack with the Brewfile
         ok "macOS: nothing to install here"
         return
     fi
@@ -427,7 +427,7 @@ if $DRY_RUN; then
     info "Dry run finished, nothing was changed."
 else
     if is_macos; then
-        info "To use podman or kind, create the Linux VM once: podman machine init --now"
+        info "To use docker or kind, open OrbStack once and finish its setup: open -a OrbStack"
     fi
     info "Done. Open a new terminal (or run: exec zsh)."
 fi

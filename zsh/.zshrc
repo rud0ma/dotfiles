@@ -33,7 +33,8 @@ path+=(/usr/local/go/bin(N))         # (N): only added if the directory exists
 # =============================================================================
 export EDITOR=nvim
 export GOPATH="$HOME/go"
-export KIND_EXPERIMENTAL_PROVIDER=podman   # let kind use podman instead of docker
+# kind uses docker by default; on macOS OrbStack provides it, on Linux use podman
+[[ $OSTYPE == darwin* ]] || export KIND_EXPERIMENTAL_PROVIDER=podman
 
 # Preview only for Ctrl+T (files and directories). Not in FZF_DEFAULT_OPTS: that also
 # applies to Ctrl+R, Alt+C and zi, whose entries are not files.

@@ -94,7 +94,7 @@ jobs:
       - name: Tools come from Homebrew
         run: |
           cat > "$RUNNER_TEMP/check-tools.zsh" <<'EOF'
-          for t in starship fzf zoxide nvim lazygit gh yazi kubectl k9s terraform az gitleaks tmux podman wezterm; do
+          for t in starship fzf zoxide nvim lazygit gh yazi kubectl k9s terraform az gitleaks tmux orb wezterm; do
               print -r -- "$t: $(whence -p $t)"
               [[ $(whence -p $t) == /opt/homebrew/* ]] || exit 1
           done
