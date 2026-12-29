@@ -20,7 +20,7 @@ and native Linux (Arch-based distros such as Omarchy or CachyOS, Ubuntu, openSUS
 | [`cheat/`](cheat/) | Own cheatsheets for [cheat](https://github.com/cheat/cheat): `cheat git-workflow` (from branch to merge), `cheat git-rescue` (when something went wrong) and `cheat tmux-keys`. For general commands there is `tldr`. |
 | [`git/`](git/config) | Shared git settings (`nvim` as editor), included from `~/.gitconfig`. Contains a commented example for rewriting an organization's HTTPS URLs to SSH; the real rule belongs in `~/.gitconfig`. |
 | [`systemd-services/`](systemd-services/) | systemd units that update packages automatically when a WSL distro starts (apt/zypper + Homebrew). |
-| [`Brewfile`](Brewfile) | Homebrew packages (CLI tools, neovim, lazygit, k9s, kubectl, azure-cli, terraform, ...); on macOS also tmux, podman, docker-compose and WezTerm. |
+| [`Brewfile`](Brewfile) | Homebrew packages (CLI tools, neovim, lazygit, k9s, kubectl, azure-cli, terraform, ...); on macOS also tmux, OrbStack and WezTerm. |
 | [`install.sh`](install.sh) | Sets everything up on a new machine (see below). |
 | [`scripts/`](scripts/) | Small helper scripts (see below). |
 | [`.githooks/`](.githooks/pre-commit) | pre-commit hook: blocks commits containing secrets ([gitleaks](https://github.com/gitleaks/gitleaks)). |
@@ -37,7 +37,7 @@ cd ~/github_repos/dotfiles
 
 `install.sh` (Ubuntu/Debian via apt, openSUSE via zypper, Arch/Omarchy/CachyOS via pacman, macOS via Homebrew) does the following and can be re-run at any time:
 
-1. Installs base packages (`zsh`, `tmux`, `vim`, `podman`, build tools), Homebrew and everything in the [`Brewfile`](Brewfile), plus Claude Code. On a native Linux desktop it also installs WezTerm. On macOS everything comes from the `Brewfile`, including tmux, podman and WezTerm.
+1. Installs base packages (`zsh`, `tmux`, `vim`, `podman`, build tools), Homebrew and everything in the [`Brewfile`](Brewfile), plus Claude Code. On a native Linux desktop it also installs WezTerm. On macOS everything comes from the `Brewfile`, including tmux and WezTerm, with OrbStack instead of podman.
 2. Symlinks `~/.zshrc`, `~/.tmux.conf`, `~/.vimrc`, `~/.config/nvim` and `~/.config/starship.toml` to this repo. The cheatsheets in `cheat/` are linked one by one into `~/.config/cheat/cheatsheets/personal/`, so other sheets there stay local. Existing files are moved to `*.bak.<timestamp>`. On Omarchy the nvim and starship configs are left alone (Omarchy ships and themes its own), and `.zshrc` loads Omarchy's bash aliases and functions. The WezTerm config is linked to `~/.config/wezterm/wezterm.lua` on native Linux and macOS (an existing `~/.wezterm.lua` is backed up too, because WezTerm would read it first) and copied to the Windows user profile under WSL.
 3. Copies the template `~/.zshrc.local` if it doesn't exist yet (fill in your values). Adds an `[include]` of `git/config` to `~/.gitconfig`, which keeps your name and email; changes to `git/config` apply immediately. Enables the secret-scanning pre-commit hook for this repo.
 4. Installs the tmux plugins (TPM, Catppuccin) and the Neovim plugins (pinned by `nvim/lazy-lock.json`).
@@ -59,7 +59,7 @@ Only Apple Silicon (arm64) is supported. Differences to Linux:
 
 - **Before the first run:** `xcode-select --install` provides `git` for cloning this repo. Homebrew needs an administrator account; `install.sh` asks for the password once.
 - **WezTerm already installed?** Via `brew install --cask wezterm`: nothing to do. `wezterm@nightly` conflicts with the `Brewfile`: uninstall it first. Installed by hand: Homebrew doesn't overwrite an existing `/Applications/WezTerm.app` and `install.sh` stops there. Move the old app to the trash and run it again.
-- **podman and kind** need a Linux VM, created once with `podman machine init --now` (later: `podman machine start`). Compose files run with `podman compose up`, which uses `docker-compose` from the `Brewfile`; Docker itself is not needed.
+- **Containers:** [OrbStack](https://orbstack.dev/) instead of podman; it needs macOS 15 or newer. Open it once to finish the setup (`open -a OrbStack`); it provides `docker` and `docker compose`, and `kind` uses it as a normal Docker. Free for personal use only, work use needs a [license](https://docs.orbstack.dev/licensing).
 - **Option key in WezTerm:** the left Option key acts as Alt (`Alt+C` in fzf, Option+arrows to move by word), the right one types special characters such as `@`, `[`, `|` or `~` on a German keyboard.
 - The WSL parts (`--with-services`, `wsl-*` scripts) are not used.
 

@@ -37,11 +37,10 @@ brew "kind"
 brew "hashicorp/tap/terraform"
 cask "azure-cli"     # moved from formula to cask
 
-# Installed by Homebrew on macOS only. On Linux, install.sh installs tmux, podman
-# and WezTerm with the system package manager instead (apt, zypper, pacman).
+# Installed by Homebrew on macOS only. On Linux, install.sh installs tmux, WezTerm
+# and podman (instead of OrbStack) with the system package manager (apt, zypper, pacman).
 if OS.mac?
   brew "tmux"
-  brew "podman"          # needs a Linux VM: podman machine init --now
-  brew "docker-compose"  # used by `podman compose`
   cask "wezterm"
+  cask "orbstack"  # docker, docker compose; free for personal use only
 end
