@@ -1,0 +1,38 @@
+---
+syntax: bash
+tags: [ git ]
+---
+# 1. Check first: everything committed? last PR merged?
+git status
+git log --oneline -3
+
+# 2. Create a branch from an up-to-date main (-c = create)
+git switch main
+git pull --prune
+git switch -c feat/my-change
+
+# 3. Edit and test, then look at the changes
+git diff
+
+# 4. Pick the files, check, commit
+git add install.sh README.md
+git diff --staged
+git commit -m "feat: short description"
+
+# 5. Push (-u only the first time, after that: git push)
+git push -u origin feat/my-change
+
+# 6. On GitHub: open the PR, wait for the checks, "Rebase and merge"
+
+# 7. Clean up, only when the PR shows "Merged"
+git switch main && git pull --prune
+git branch -D feat/my-change
+
+# Prefixes:  feat = new   fix = bug fixed   docs = docs only   chore = housekeeping
+
+# Staging:   add file = only this file      add .  = this directory and below
+#            add -A   = the whole repo      add -u = only files git already knows
+
+# Old -> new: checkout -b x = switch -c x   checkout main = switch main
+
+# Something went wrong?  cheat git-rescue

@@ -1,0 +1,60 @@
+---
+syntax: bash
+tags: [ git ]
+---
+# --- Not committed yet ---
+
+# Started on main? A new branch takes the changes along
+git switch -c feat/my-change
+
+# Staged too much: unstage, the change itself stays
+git restore --staged file
+
+# Throw away the changes to a file (PERMANENT)
+git restore file
+
+# Put changes aside and get them back (-u: new files too)
+git stash -u
+git stash pop
+
+# --- Last commit, not pushed yet ---
+
+# Fix the message, or add a forgotten file
+git commit --amend -m "feat: better description"
+git add file && git commit --amend --no-edit
+
+# Undo the commit, keep the changes
+git reset --soft HEAD~1
+
+# Committed on main by mistake: move the commits to a new branch
+git switch -c feat/my-change
+git branch -f main origin/main
+
+# --- Already pushed ---
+
+# Undo a commit on main with a new commit
+git revert <commit>
+
+# PR conflicts with main: rebase the branch, then update the PR
+git fetch
+git rebase origin/main
+git push --force-with-lease
+
+# Conflict during the rebase: edit the files, remove <<<<<<< ======= >>>>>>>
+git status                  # lists the files with conflicts
+git add file
+git rebase --continue
+git rebase --abort          # or: back to the state before the rebase
+
+# --- Lost something ---
+
+# Deleted branch or lost commit: find it, then put a branch on it
+git reflog
+git branch rescued <commit>
+
+# Get a file back from an older commit
+git restore --source=<commit> file
+
+# Make main identical to GitHub (PERMANENT, drops local changes and commits)
+git switch main
+git fetch && git reset --hard origin/main

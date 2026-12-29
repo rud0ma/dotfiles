@@ -228,6 +228,13 @@ install_links() {
         link starship/starship.toml "$HOME/.config/starship.toml"
     fi
 
+    # One link per cheatsheet, so other personal ones stay out of the (public) repo
+    local sheet
+    for sheet in "$DOTFILES"/cheat/*; do
+        sheet="$(basename "$sheet")"
+        link "cheat/$sheet" "$HOME/.config/cheat/cheatsheets/personal/$sheet"
+    done
+
     # Templates with personal or machine-specific values: copied, never linked
     copy_once zsh/.zshrc.local.example "$HOME/.zshrc.local"
     install_git_config

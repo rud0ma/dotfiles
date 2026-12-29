@@ -1,0 +1,36 @@
+---
+syntax: bash
+tags: [ tmux ]
+---
+# Prefix is Ctrl+s: press it, release it, then press the key
+
+# --- Windows ---
+#   Alt+1 .. Alt+9     jump to a window (no prefix; macOS: left Option key)
+#   Prefix c           new window
+#   Prefix ,           rename window
+#   Prefix &           close window
+
+# --- Panes ---
+#   Prefix %           split side by side
+#   Prefix "           split top and bottom
+#   Prefix h j k l     go left, down, up, right
+#   Prefix z           zoom the pane, again to go back
+#   Prefix x           close pane
+
+# --- Scrolling ---
+#   Mouse wheel        scroll
+#   Prefix [           scroll with the keyboard, q to leave
+
+# --- Sessions ---
+#   Prefix d           detach, everything keeps running
+#   Prefix s           choose a session
+#   Prefix Ctrl+s      save now (also every 15 minutes while tmux is open)
+#   Prefix Ctrl+r      restore the saved state (also when tmux starts)
+tmux ls                     # list sessions
+tmux attach                 # connect again
+tmux new -s work            # new session with a name
+
+# --- Config ---
+#   Prefix r           reload ~/.tmux.conf
+#   Prefix I           install new plugins (capital I)
+#   Shift+click        open a link

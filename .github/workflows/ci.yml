@@ -88,7 +88,8 @@ jobs:
         run: |
           set -x
           h=/home/tester
-          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua; do
+          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua \
+              .config/cheat/cheatsheets/personal/{git-workflow,git-rescue,tmux-keys}; do
             test -L "$h/$f"
             test -e "$h/$f"   # link target exists
           done
@@ -125,7 +126,8 @@ jobs:
         run: |
           set -x
           export HOME="$RUNNER_TEMP/home"
-          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua; do
+          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua \
+              .config/cheat/cheatsheets/personal/{git-workflow,git-rescue,tmux-keys}; do
             test -L "$HOME/$f"
             test -e "$HOME/$f"   # link target exists
           done
