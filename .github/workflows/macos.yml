@@ -1,0 +1,58 @@
+name: macOS
+
+# install.sh --dry-run and --links-only on macOS. Not for pull requests: GitHub
+# often has no free macOS runner and cancels the job after 15 minutes.
+# To test a branch: Actions > macOS > Run workflow > pick the branch.
+on:
+  push:
+    branches: [main]
+    paths:
+      - install.sh
+      - Brewfile
+      - cheat/**
+      - git/**
+      - zsh/**
+      - .github/workflows/macos.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: install.sh --links-only (macos)
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # /bin/bash is the bash 3.2 of macOS; the runner also has a newer one from Homebrew
+      - name: Dry run changes nothing (full install, not just links)
+        run: |
+          mkdir "$RUNNER_TEMP/home"
+          export HOME="$RUNNER_TEMP/home"
+          /bin/bash ./install.sh --dry-run
+          # The preinstalled brew writes its own cache and settings while checking the Brewfile
+          changes="$(find "$HOME" -mindepth 1 -not -path "$HOME/Library*" -not -path "$HOME/.homebrew*")"
+          if [[ -n "$changes" ]]; then echo "dry run changed files:"; echo "$changes"; exit 1; fi
+      - name: Run twice, the second run changes nothing
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          /bin/bash ./install.sh --links-only
+          /bin/bash ./install.sh --links-only
+          backups="$(find "$HOME" -name '*.bak.*')"
+          if [[ -n "$backups" ]]; then
+            echo "second run created backups:" >&2; echo "$backups" >&2; exit 1
+          fi
+      - name: Check the result
+        run: |
+          set -x
+          export HOME="$RUNNER_TEMP/home"
+          for f in .zshrc .tmux.conf .vimrc .config/nvim .config/starship.toml .config/wezterm/wezterm.lua \
+              .config/cheat/cheatsheets/personal/{git-workflow,git-rescue,tmux-keys}; do
+            test -L "$HOME/$f"
+            test -e "$HOME/$f"   # link target exists
+          done
+          test -f "$HOME/.zshrc.local"
+          test "$(git config --global --get-all include.path)" = "$PWD/git/config"
+          test "$(git config --local core.hooksPath)" = .githooks
+          zsh -n zsh/.zshrc
